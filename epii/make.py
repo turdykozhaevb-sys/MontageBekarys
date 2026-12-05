@@ -39,8 +39,9 @@ def base():
     im.paste(Image.new('RGB',(W,H),BLOB),(0,0),g.filter(ImageFilter.GaussianBlur(120)))
     d=ImageDraw.Draw(im)
     f=F('Medium',24)
-    d.text((56,48),'epii',font=f,fill=NAVY)
-    t='korean skincare'; d.text((W-56-d.textlength(t,font=f),48),t,font=f,fill=NAVY)
+    lg=Image.open(f'{OUT}/koko_logo.png').convert('RGBA'); lg=lg.crop(lg.getbbox())
+    lh=46; lg=lg.resize((round(lg.width*lh/lg.height),lh),Image.LANCZOS)
+    im.paste(lg,((W-lg.width)//2,34),lg)
     for t,x in ():
         tw=d.textlength(t,font=f); d.text((x if x==56 else (x-tw//2 if x==W//2 else x-tw),H-74),t,font=f,fill=GREY)
     return im
