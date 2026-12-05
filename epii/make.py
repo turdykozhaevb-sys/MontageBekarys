@@ -5,24 +5,38 @@ UP='/root/.claude/uploads/b624c257-6547-51f9-a3ba-a3482046bfa2/'
 OUT=os.path.dirname(os.path.abspath(__file__))
 
 W,H=1080,1350
+THEME=os.environ.get('THEME','blue')
 BG=(243,245,251); NAVY=(27,36,64); BLUE=(59,91,219); GREY=(96,104,128); GREEN=(110,140,70)
+BLOB=(205,214,245); SHADOW=(120,130,170)
+if THEME=='pink':
+    BG=(252,241,244); NAVY=(64,36,52); BLUE=(212,90,140); GREY=(140,104,120); GREEN=(104,134,66)
+    BLOB=(249,206,222); SHADOW=(190,120,150)
 def F(w,s): return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s)
 def photo(name):
     return Image.open(UP+name+'-image.png').convert('RGB').crop((0,753,1290,2043))
 def card(im,box,img,r=36):
     x0,y0,x1,y1=box; w,h=x1-x0,y1-y0
     sh=Image.new('L',im.size,0); ImageDraw.Draw(sh).rounded_rectangle((x0,y0+14,x1,y1+14),r,fill=55)
-    im.paste(Image.new('RGB',im.size,(120,130,170)),(0,0),sh.filter(ImageFilter.GaussianBlur(22)))
+    if img.mode=='RGBA': return product(im,box,img)
+    im.paste(Image.new('RGB',im.size,SHADOW),(0,0),sh.filter(ImageFilter.GaussianBlur(22)))
     s=max(w/img.width,h/img.height); t=img.resize((round(img.width*s),round(img.height*s)),Image.LANCZOS)
     t=t.crop(((t.width-w)//2,(t.height-h)//2,(t.width-w)//2+w,(t.height-h)//2+h))
     m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1),r,fill=255)
     im.paste(t,(x0,y0),m)
+def product(im,box,img,pad=10):
+    x0,y0,x1,y1=[int(v) for v in box]; w,h=x1-x0-2*pad,y1-y0-2*pad
+    s=min(w/img.width,h/img.height); t=img.resize((max(1,round(img.width*s)),max(1,round(img.height*s))),Image.LANCZOS)
+    px=x0+(x1-x0-t.width)//2; py=y1-pad-t.height
+    sh=Image.new('L',im.size,0); ImageDraw.Draw(sh).ellipse((px+t.width*.08,py+t.height-14,px+t.width*.92,py+t.height+14),fill=110)
+    im.paste(Image.new('RGB',im.size,SHADOW),(0,0),sh.filter(ImageFilter.GaussianBlur(14)))
+    if im.mode=='RGBA': im.alpha_composite(t,(px,py))
+    else: im.paste(t,(px,py),t)
 def base():
     im=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(im)
     # мягкие цветовые пятна
     g=Image.new('L',(W,H),0); gd=ImageDraw.Draw(g)
     gd.ellipse((-300,-300,500,400),fill=90); gd.ellipse((700,1000,1400,1700),fill=70)
-    im.paste(Image.new('RGB',(W,H),(205,214,245)),(0,0),g.filter(ImageFilter.GaussianBlur(120)))
+    im.paste(Image.new('RGB',(W,H),BLOB),(0,0),g.filter(ImageFilter.GaussianBlur(120)))
     d=ImageDraw.Draw(im)
     f=F('Medium',24)
     d.text((56,48),'epii',font=f,fill=NAVY)
@@ -65,8 +79,14 @@ def product_block(im,y,img,title,accent,sub,desc,bullets,who,price,acol=BLUE):
 from textures import drop, swirl
 import sys
 P={k:photo(v) for k,v in dict(double='91c57c12',cream='48b37673',creamb='80ebfb9f',drop='e292e7f5',dropf='218452e7',shot='2b76fd7a').items()}
+if THEME=='pink':
+    def cut(n):
+        c=Image.open(f'{OUT}/cutouts/{n}.png').convert('RGBA'); return c.crop(c.getbbox())
+    P={k:cut(k) for k in ['double','cream','drop','dropf','shot']}; P['creamb']=P['cream']
 # цвета текстур
-C_BLUE=(180,202,245); C_WHITE=(247,247,250); C_CLEAR=(200,212,240); C_GREEN=(205,220,165); C_DOT=(196,150,60)
+C_BLUE=(180,202,245); C_WHITE=(247,247,250); C_CLEAR=(200,212,240)
+if THEME=='pink': C_BLUE=(244,186,208); C_CLEAR=(242,200,216)
+C_GREEN=(205,220,165); C_DOT=(196,150,60)
 
 T={
 'ru':dict(
@@ -111,7 +131,7 @@ def block(im,y,img,title,accent,data,who,acol=BLUE):
 def build(lang):
     t=T[lang]; sfx='' if lang=='ru' else '_kz'
     def new(): return base().convert('RGBA')
-    def save(im,n): im.convert('RGB').save(f'{OUT}/epii{sfx}_{n}.png')
+    def save(im,n): im.convert('RGB').save(f'{OUT}/epii{"_pink" if THEME=="pink" else ""}{sfx}_{n}.png')
     # 1 обложка
     im=new()
     drop(im,70,352,30,C_CLEAR); drop(im,1010,352,34,C_GREEN,dots=C_DOT,seed=3)
@@ -120,8 +140,12 @@ def build(lang):
     f=fit(d,max(t['c1'],t['c2'],key=len),'ExtraBold',72,W-160)
     center(d,150,t['c1'],f,NAVY); center(d,236,t['c2'],f,BLUE)
     center(d,345,t['csub'],F('Medium',34),GREY)
-    cw=(W-112-56)//3
-    for i,k in enumerate(['creamb','drop','shot','double','dropf','cream']):
+    if THEME=='pink':
+        for k,cx,h,base_y in (('double',330,540,975),('shot',770,560,975),('drop',190,320,1085),('cream',545,265,1085),('dropf',880,370,1085)):
+            c=P[k]; w=c.width*h/c.height; product(im,(cx-w/2,base_y-h,cx+w/2,base_y),c,pad=0)
+    else:
+      cw=(W-112-56)//3
+      for i,k in enumerate(['creamb','drop','shot','double','dropf','cream']):
         x=56+(i%3)*(cw+28); y=420+(i//3)*(cw+28); card(im,(x,y,x+cw,y+cw),P[k])
     d=ImageDraw.Draw(im); d.text((56,1112),t['carrow'],font=fit(d,t['carrow'],'Medium',30,W-112),fill=BLUE)
     d.line((56,1170,W-80,1170),fill=BLUE,width=3); d.polygon([(W-56,1170),(W-84,1156),(W-84,1184)],fill=BLUE)
