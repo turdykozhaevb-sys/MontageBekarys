@@ -1,9 +1,9 @@
-# Генератор карусели epii. Цены меняйте в PRICES и перезапускайте: python3 make.py
+# Генератор карусели epii: python3 make.py
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 UP='/root/.claude/uploads/b624c257-6547-51f9-a3ba-a3482046bfa2/'
 OUT=os.path.dirname(os.path.abspath(__file__))
-PRICES={'double':'', 'cream':'', 'drop':'', 'dropf':'', 'shot':''}   # например '12 900 тг.'
+
 W,H=1080,1350
 BG=(243,245,251); NAVY=(27,36,64); BLUE=(59,91,219); GREY=(96,104,128); GREEN=(110,140,70)
 def F(w,s): return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s)
@@ -61,7 +61,7 @@ def product_block(im,y,img,title,accent,sub,desc,bullets,who,price,acol=BLUE):
     for b in bullets: yy=para(d,(x,yy),'•  '+b,F('Regular',24),NAVY,mw,32)
     yy+=14; d.text((x,yy),'Кому подходит:',font=F('Bold',24),fill=NAVY); yy+=34
     for b in who: yy=para(d,(x,yy),'•  '+b,F('Regular',24),NAVY,mw-200,32)
-    pill(d,W-56-105,y+400-34,price or 'цена', F('Bold',28),BG,acol,outline=acol)
+    pass
 P={k:photo(v) for k,v in dict(double='91c57c12',cream='48b37673',creamb='80ebfb9f',drop='e292e7f5',dropf='218452e7',shot='2b76fd7a').items()}
 
 # ---- 1. обложка
@@ -82,20 +82,20 @@ im.save(f'{OUT}/epii_1.png')
 im=base()
 product_block(im,120,P['double'],'DOUBLE UP','CREAM','Увлажнение и защита барьера',
   'Крем с эктоином и пантенолом, 50 мл.',['Глубоко увлажняет','Поддерживает защитный барьер','Успокаивает и смягчает кожу'],
-  ['с сухой и обезвоженной кожей','с чувствительной кожей'],PRICES['double'])
+  ['с сухой и обезвоженной кожей','с чувствительной кожей'],'')
 product_block(im,700,P['cream'],'HPT6 ULTRA','CREAM FORTE','Насыщенный крем для упругости',
   'HPT 10% + Matrixyl synthe’6 2% + Triple Lipid 3:1:1.',['Повышает упругость и эластичность','Укрепляет защитный барьер','Плотная питательная текстура'],
-  ['с потерей упругости','с возрастными изменениями'],PRICES['cream'])
+  ['с потерей упругости','с возрастными изменениями'],'')
 im.save(f'{OUT}/epii_2.png')
 
 # ---- 3. сыворотки
 im=base()
 product_block(im,120,P['drop'],'HPT6 ULTRA','DROP','Сыворотка для упругости',
   'HPT 5% + Matrixyl synthe’6 2%.',['Поддерживает упругость кожи','Помогает разгладить мелкие морщины','Лёгкая ежедневная формула'],
-  ['с первыми признаками старения','для ежедневного ухода'],PRICES['drop'])
+  ['с первыми признаками старения','для ежедневного ухода'],'')
 product_block(im,700,P['dropf'],'HPT6 ULTRA','DROP FORTE','Усиленная версия сыворотки',
   'HPT 10% + Matrixyl synthe’6 2% — двойная концентрация HPT.',['Интенсивно повышает упругость','Улучшает эластичность кожи','Для выраженного эффекта'],
-  ['с потерей упругости','с возрастными изменениями'],PRICES['dropf'])
+  ['с потерей упругости','с возрастными изменениями'],'')
 im.save(f'{OUT}/epii_3.png')
 
 # ---- 4. Pro Shot
@@ -108,7 +108,7 @@ y=para(d,(x,y),'HPR 0,3% + ретиналь 0,1% + ретинол 0,05%, 20 мл
 for b in ['Повышает упругость (firmness)','Обновляет и выравнивает текстуру','Помогает разгладить морщины']: y=para(d,(x,y),'•  '+b,F('Regular',27),NAVY,mw,36)
 y+=16; d.text((x,y),'Кому подходит:',font=F('Bold',27),fill=NAVY); y+=40
 for b in ['с потерей упругости','с неровной текстурой','с возрастными изменениями']: y=para(d,(x,y),'•  '+b,F('Regular',27),NAVY,mw-260,36)
-pill(d,W-56-125,y-40,PRICES['shot'] or 'цена',F('Bold',30),BG,GREEN,outline=GREEN)
+
 im.save(f'{OUT}/epii_4.png')
 
 # ---- 5. акция
