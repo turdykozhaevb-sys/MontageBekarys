@@ -11,7 +11,6 @@ C_PINK = (244, 186, 208); C_CLEAR = (242, 200, 216); C_GREEN = (205, 220, 165); 
 
 TXT = dict(
     hello='Қайырлы таң!',
-    sub='Теріңізге жақсы күн тілейміз',
     diag='Теріңізге арналған диагностикадан өтіп, өзіңізге қажетті күтім өнімдерін жинай аласыз',
     where='Бізді мына жерден табасыз:',
     shops=[('«Зиба» сауда орталығы', '10:00 – 22:00'), ('«Жаңаөзен» сауда орталығы', '10:00 – 20:00')],
@@ -66,7 +65,6 @@ def foreground(im):
     lg = Image.open(f'{OUT}/koko_logo.png').convert('RGBA'); lg = lg.crop(lg.getbbox())
     lg = lg.resize((round(lg.width * 54 / lg.height), 54), Image.LANCZOS); im.alpha_composite(lg, ((W - lg.width) // 2, 215))
     center(d, 300, TXT['hello'], fit(d, TXT['hello'], 'ExtraBold', 120, W - 140), PINK)
-    center(d, 450, TXT['sub'], F('Medium', 36), DARK)
     P = {k: cut(k) for k in ['double', 'cream', 'drop', 'dropf', 'shot']}
     for k, cx, h, by in (('double', 330, 420, 1000), ('shot', 770, 440, 1000), ('drop', 195, 260, 1090), ('cream', 545, 215, 1090), ('dropf', 880, 300, 1090)):
         c = P[k]; w = c.width * h / c.height; product(im, (cx - w / 2, by - h, cx + w / 2, by), c)
