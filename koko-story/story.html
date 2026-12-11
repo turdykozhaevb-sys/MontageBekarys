@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f6c3cf}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Inter',sans-serif;
+ background:radial-gradient(900px 900px at 50% 38%,#ffe0e7 0%,#f6c3cf 55%,#eea9ba 100%)}
+.blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+#logo{position:absolute;left:50%;top:560px;width:760px;height:300px;margin-left:-380px;display:flex;filter:drop-shadow(0 30px 40px rgba(120,20,50,.28))}
+#red{width:300px;height:300px;background:#f2154f;border-radius:36px 0 0 36px;display:flex;align-items:center;justify-content:center;transform-origin:right center}
+#yel{flex:1;background:#f6ee00;border-radius:0 36px 36px 0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;transform-origin:left center}
+#txt{font-weight:600;font-size:132px;letter-spacing:4px;color:#2a2a14;display:flex}
+#txt span{display:inline-block}
+#label{position:absolute;left:0;width:1080px;top:1000px;text-align:center;font-weight:600;font-size:40px;letter-spacing:12px;color:#a3173f;text-transform:uppercase}
+.card{position:absolute;left:90px;width:900px;height:210px;background:#fff;border-radius:44px;display:flex;align-items:center;padding:0 56px;box-shadow:0 24px 50px rgba(150,30,70,.22)}
+.card .l{flex:1}.card .mall{font-size:30px;font-weight:600;color:#a3173f;letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.card .name{font-size:52px;font-weight:800;color:#2a2a14;margin-top:6px;letter-spacing:-1px}
+.card .time{background:#f2154f;color:#fff;border-radius:30px;padding:20px 28px;font-size:50px;font-weight:800;display:flex;align-items:center;gap:20px;letter-spacing:-1px;white-space:nowrap}
+</style></head><body><div id="s">
+<div class="blob" id="b1" style="width:520px;height:520px;left:-200px;top:200px"></div>
+<div class="blob" id="b2" style="width:380px;height:380px;right:-140px;top:1180px"></div>
+<div class="blob" id="b3" style="width:220px;height:220px;right:120px;top:260px"></div>
+<div id="logo">
+ <div id="red"><svg width="190" height="190" viewBox="0 0 100 100"><g id="tulip" style="transform-origin:50px 60px">
+  <path fill="#fff" d="M50 4 Q53 26 68 36 Q53 42 50 58 Q47 42 32 36 Q47 26 50 4Z"/>
+  <path fill="#fff" d="M10 50 Q8 84 50 96 Q34 78 38 58 Q24 60 10 50Z"/>
+  <path fill="#fff" d="M90 50 Q92 84 50 96 Q66 78 62 58 Q76 60 90 50Z"/></g></svg></div>
+ <div id="yel"><div id="txt"><span>K</span><span>O</span><span>K</span><span>O</span></div><div id="shine" style="position:absolute;top:0;bottom:0;width:120px;left:-200px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg)"></div></div>
+</div>
+<div id="label">Время работы</div>
+<div class="card" id="c1" style="top:1090px"><div class="l"><div class="mall"><svg width="30" height="38" viewBox="0 0 24 30"><path fill="#a3173f" d="M12 0C5.4 0 0 5.2 0 11.6 0 20 12 30 12 30s12-10 12-18.4C24 5.200 18.600 0 12 0Zm0 16a4.400 4.400 0 1 1 0-8.800A4.400 4.400 0 0 1 12 16Z"/></svg>ТРК</div><div class="name">Зиба</div></div><div class="time"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>10:00–22:00</div></div>
+<div class="card" id="c2" style="top:1340px"><div class="l"><div class="mall"><svg width="30" height="38" viewBox="0 0 24 30"><path fill="#a3173f" d="M12 0C5.4 0 0 5.2 0 11.6 0 20 12 30 12 30s12-10 12-18.4C24 5.200 18.600 0 12 0Zm0 16a4.400 4.400 0 1 1 0-8.800A4.400 4.400 0 0 1 12 16Z"/></svg>ТРК</div><div class="name">Жаңаөзен</div></div><div class="time"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>10:00–20:00</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const eb=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const seg=(t,a,d)=>cl((t-a)/d);
+function render(t){
+ // blobs drift
+ $('b1').style.transform=`translate(${Math.sin(t*.6)*30}px,${Math.cos(t*.5)*30}px) scale(${.6+.4*eo(t/1.2)})`;
+ $('b2').style.transform=`translate(${Math.cos(t*.5)*30}px,${Math.sin(t*.7)*30}px) scale(${.6+.4*eo(t/1.2)})`;
+ $('b3').style.transform=`translate(${Math.sin(t*.8)*20}px,${Math.cos(t*.6)*20}px)`;
+ // logo
+ const r=seg(t,.15,.7), y=seg(t,.45,.7);
+ $('red').style.transform=`scaleX(${eb(r)})`;$('red').style.opacity=cl(r*4);
+ $('yel').style.transform=`scaleX(${eo(y)})`;$('yel').style.opacity=cl(y*4);
+ [...$('txt').children].forEach((s,i)=>{const p=seg(t,.95+i*.1,.45);s.style.opacity=cl(p*2.5);s.style.transform=`translateY(${(1-eb(p))*80}px)`});
+ $('tulip').style.transform=`scale(${1+.07*Math.sin(Math.max(0,t-1.2)*3)*Math.exp(-Math.max(0,t-1.2)*.3)}) rotate(${Math.sin(Math.max(0,t-1.2)*2)*3}deg)`;
+ $('shine').style.left=(-200+(seg(t,1.6,.9))*1000)+'px';
+ const fl=Math.sin(Math.max(0,t-1.5)*1.6)*8;
+ $('logo').style.transform=`translateY(${fl}px)`;
+ // label
+ const lb=seg(t,1.7,.6);$('label').style.opacity=lb;$('label').style.transform=`translateY(${(1-eo(lb))*30}px)`;
+ // cards
+ [['c1',2.1],['c2',2.45]].forEach(([id,a])=>{const p=seg(t,a,.8);const e=eb(p);
+  $(id).style.opacity=cl(p*3);$(id).style.transform=`translateY(${(1-e)*160}px) scale(${.92+.08*e})`});
+}
+window.render=render;render(0);
+</script></body></html>
